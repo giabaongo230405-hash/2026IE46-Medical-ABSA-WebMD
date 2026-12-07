@@ -1,0 +1,7 @@
+﻿Cấu hình cắt bỏ,Macro-F1,Chênh lệch,Accuracy
+Full Ours-LR (9 đặc trưng),0.8863,0.0,0.9075
+Bỏ cảm xúc LLM (v_llm),0.4008,-0.4856,0.4225
+Bỏ từ điển cảm xúc (pos/neg/diff),0.8863,0.0,0.9075
+Bỏ đặc trưng phủ định (v_neg),0.8863,0.0,0.9075
+Bỏ từ khóa khía cạnh (v_asp),0.8863,0.0,0.9075
+Bỏ độ dài & cường độ (len/excl/upper),0.8863,0.0,0.9075
