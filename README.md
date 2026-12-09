@@ -1,5 +1,8 @@
 # Kết hợp Mô hình Ngôn ngữ Lớn và Mô hình Khả giải cho Phân tích Cảm xúc theo Khía cạnh trong Lĩnh vực Y tế (WebMD)
 
+> **Web Demo trực tiếp (Streamlit):** [https://2026ie46-medical-absa-webmd-kkfyqkqemszbasmzudgvat.streamlit.app](https://2026ie46-medical-absa-webmd-kkfyqkqemszbasmzudgvat.streamlit.app)
+
+
 Repository mã nguồn và dữ liệu thực nghiệm phục vụ Tiểu luận cuối kỳ học phần **Seminar Machine Learning (Mã học phần: 2026IE46)** tại **Khoa Sư phạm, Trường Đại học Quy Nhơn**.
 
 ## Thông tin học phần & Tác giả
