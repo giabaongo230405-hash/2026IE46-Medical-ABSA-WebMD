@@ -16,25 +16,24 @@ Repository mã nguồn và dữ liệu thực nghiệm phục vụ Tiểu luận
 
 * **Khung kiểm toán đối chiếu:** Kim & Bartolini (2026), *Reframing sentiment analysis in the LLM Era: a comprehensive review of methods, evaluation, and sustainability*, *Artificial Intelligence Review*.
 
-## Cấu trúc thư mục
+## Cấu trúc kho lưu trữ
 
-```
-.
-├── .streamlit/
-│   └── config.toml                                            # Cấu hình giao diện sáng (Light Mode) cho Streamlit Cloud
-├── app.py                                                     # Ứng dụng Web Demo Streamlit (Medical ABSA — XAI Studio v6.0)
-├── README.md                                                  # Tài liệu hướng dẫn và tổng hợp kết quả thực nghiệm
-├── requirements.txt                                           # Danh sách thư viện Python cần thiết (Colab & Streamlit)
-├── Thuc_nghiem_ABSA_Y_te_WebMD_2026IE46_Ngo_Gia_Bao.ipynb     # Notebook thực nghiệm hoàn chỉnh (đã chạy trên Google Colab)
-├── webmd_2000_samples.csv                                     # 2.000 mẫu chuẩn hóa trích từ webmd.csv gốc (138.296 dòng)
-├── ket_qua_doi_sanh_webmd.csv                                 # Bảng đối sánh 8 cấu hình mô hình (Macro-F1, ECE, Brier)
-├── ket_qua_ablation_webmd.csv                                 # Bảng nghiên cứu cắt bỏ đặc trưng (Ablation Study)
-├── ket_qua_da_khia_canh_webmd.csv                             # Bảng đánh giá đồng thời 3 khía cạnh WebMD
-├── ket_qua_cong_bang_phan_nhom.csv                            # Bảng kiểm toán công bằng phân nhóm (Sex, Age)
-├── confusion_matrix_ours_lr_dt.png                            # Ma trận nhầm lẫn của Ours-LR và Ours-DT
-└── shap_importance_ours_lr.png                                # Biểu đồ độ quan trọng đặc trưng trung bình Mean |SHAP|
+Toàn bộ tệp được đặt tại thư mục gốc để Google Colab và Streamlit Cloud nạp trực tiếp không lỗi đường dẫn, chia thành **4 nhóm chức năng rõ ràng**:
 
-```
+| Nhóm chức năng | Tên tệp | Vai trò & Nội dung chính |
+| :--- | :--- | :--- |
+| **1. Web Demo (Streamlit)** | [`app.py`](app.py) | Ứng dụng **Medical ABSA — XAI Studio v6.0** (chấm 3 khía cạnh, song ngữ Việt/Anh, SHAP, luật cây CART, phân tích hàng loạt CSV) |
+| | [`.streamlit/config.toml`](.streamlit/config.toml) | Khóa giao diện nền sáng (Light Mode) đồng bộ trên Streamlit Cloud |
+| **2. Mã nguồn & Cài đặt** | [`Thuc_nghiem_ABSA_Y_te_WebMD_2026IE46_Ngo_Gia_Bao.ipynb`](Thuc_nghiem_ABSA_Y_te_WebMD_2026IE46_Ngo_Gia_Bao.ipynb) | Notebook thực nghiệm hoàn chỉnh (18 cell, đã chạy sạch trên Google Colab) |
+| | [`requirements.txt`](requirements.txt) | Danh sách thư viện Python cho cả Colab và Streamlit |
+| | [`README.md`](README.md) | Tài liệu mô tả, hướng dẫn tái lập và tổng hợp kết quả |
+| **3. Dữ liệu Thực nghiệm** | [`webmd_2000_samples.csv`](webmd_2000_samples.csv) | 2.000 mẫu chuẩn hóa trích từ `webmd.csv` gốc (138.296 dòng) để tái lập 100% |
+| **4. Kết quả & Biểu đồ** | [`ket_qua_doi_sanh_webmd.csv`](ket_qua_doi_sanh_webmd.csv) | Bảng 4.1 — Đối sánh 8 cấu hình mô hình (Macro-F1, Accuracy, ECE, Brier) |
+| | [`ket_qua_ablation_webmd.csv`](ket_qua_ablation_webmd.csv) | Bảng 4.2 — Nghiên cứu cắt bỏ đặc trưng (Ablation Study) |
+| | [`ket_qua_da_khia_canh_webmd.csv`](ket_qua_da_khia_canh_webmd.csv) | Bảng 4.3 — Đánh giá đồng thời 3 khía cạnh WebMD |
+| | [`ket_qua_cong_bang_phan_nhom.csv`](ket_qua_cong_bang_phan_nhom.csv) | Bảng 4.4 — Kiểm toán công bằng phân nhóm (Sex, Age) |
+| | [`confusion_matrix_ours_lr_dt.png`](confusion_matrix_ours_lr_dt.png) | Hình 4.1 — Ma trận nhầm lẫn của Ours-LR và Ours-DT |
+| | [`shap_importance_ours_lr.png`](shap_importance_ours_lr.png) | Hình 4.2 — Tầm quan trọng đặc trưng trung bình Mean \|SHAP\| |
 
 > **Lưu ý về tệp dữ liệu `webmd.csv`:** Tệp gốc gồm **138.296 dòng** và 12 cột (`Age`, `Condition`, `Date`, `Drug`, `DrugId`, `EaseofUse`, `Effectiveness`, `Reviews`, `Satisfaction`, `Sex`, `Sides`, `UsefulCount`) từ bộ **WebMD Drug Reviews (Kaggle)**. Thực nghiệm lọc các dòng không khuyết trên 4 trường thiết yếu, lấy **2.000 mẫu đầu tiên** (822 Tiêu cực, 283 Trung tính, 895 Tích cực) và chia phân tầng 80/20 (**1.600 huấn luyện / 400 kiểm thử**, `RANDOM_STATE = 42`) nhằm khớp đúng quy mô 2.000 đánh giá WebMD của bài báo gốc Zhang et al. (2025). Do tệp `webmd.csv` gốc nặng \~169 MB (vượt giới hạn 100 MB/tệp của GitHub), kho lưu trực tiếp tệp chuẩn hóa `webmd_2000_samples.csv` để tái lập tức thì 100% đến 4 chữ số thập phân; toàn bộ tệp dữ liệu gốc đầy đủ (138.296 bản ghi) được chia sẻ qua Google Drive tại [link tải webmd.csv gốc](https://drive.google.com/file/d/1xKZl6ckfFoK_G3OV5Ex9JZ6Q7M5z0TbS/view?usp=sharing).
 
