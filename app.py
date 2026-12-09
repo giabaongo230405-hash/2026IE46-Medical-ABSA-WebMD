@@ -15,11 +15,11 @@ from sklearn.tree import DecisionTreeClassifier
 from sklearn.metrics import accuracy_score, f1_score
 
 # ==============================================================================
-# CẤU HÌNH TRANG & GIAO DIỆN HỌC THUẬT SÁNG, CHUẨN PHẢN BIỆN (QNU THEME v4)
+# CẤU HÌNH TRANG & GIAO DIỆN CLINICAL AI STUDIO v5 PRO (LIGHT MODE TUYỆT ĐỐI)
 # ==============================================================================
 st.set_page_config(
-    page_title="Medical ABSA — XAI Demo | Ngô Gia Bảo (2026IE46)",
-    page_icon="Q",
+    page_title="Medical ABSA — XAI Studio | Ngô Gia Bảo (2026IE46)",
+    page_icon="🩺",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -27,363 +27,695 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-        .stApp {
-            background-color: #F4F7FB !important;
-            color: #1E293B !important;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        /* 1. KHÓA CHẶT GIAO DIỆN SÁNG (CHỐNG XUNG ĐỘT DARK MODE CỦA TRÌNH DUYỆT) */
+        :root {
+            color-scheme: light !important;
         }
+        html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
+            background-color: #F8FAFC !important;
+            color: #0F172A !important;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+        }
+        /* Thanh header trên cùng trong suốt sáng, KHÔNG BAO GIỜ đen hay che Hero */
+        [data-testid="stHeader"] {
+            background: rgba(248, 250, 252, 0.90) !important;
+            backdrop-filter: blur(10px) !important;
+            border-bottom: 1px solid #E2E8F0 !important;
+            height: 3.1rem !important;
+        }
+        [data-testid="stHeader"] * {
+            color: #334155 !important;
+        }
+        [data-testid="stToolbar"] svg {
+            fill: #334155 !important;
+            color: #334155 !important;
+        }
+        .block-container {
+            padding-top: 3.6rem !important;
+            padding-bottom: 3rem !important;
+            max-width: 1240px !important;
+        }
+
+        /* 2. SIDEBAR CHUYÊN NGHIỆP */
         [data-testid="stSidebar"] {
             background-color: #FFFFFF !important;
             border-right: 1px solid #E2E8F0 !important;
         }
-        [data-testid="stSidebar"] * {
+        [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
+        [data-testid="stSidebar"] label,
+        [data-testid="stSidebar"] span {
             color: #1E293B !important;
         }
-        .block-container {
-            padding-top: 1.4rem !important;
-            padding-bottom: 2.5rem !important;
-            max-width: 1180px !important;
+        .sb-brand {
+            background: linear-gradient(135deg, #0B1F3A 0%, #004E92 100%);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 14px rgba(11, 31, 58, 0.14);
         }
-        /* Header banner QNU gọn đẹp */
-        .qnu-hero {
-            background: linear-gradient(135deg, #004A99 0%, #0068C9 100%);
-            padding: 20px 26px;
-            border-radius: 14px;
-            color: #FFFFFF;
-            box-shadow: 0 6px 20px rgba(0, 74, 153, 0.16);
-            margin-bottom: 14px;
-        }
-        .qnu-badge {
-            display: inline-block;
-            background: rgba(255, 217, 84, 0.18);
-            color: #FFD954;
-            border: 1px solid rgba(255, 217, 84, 0.45);
-            padding: 3px 10px;
-            border-radius: 999px;
-            font-size: 11.5px;
-            font-weight: 600;
-            letter-spacing: 0.4px;
-            margin-bottom: 8px;
-        }
-        .qnu-hero h1 {
-            margin: 0;
-            font-size: 23px;
-            font-weight: 700;
+        .sb-brand-title {
+            font-size: 15px;
+            font-weight: 800;
             color: #FFFFFF !important;
-            line-height: 1.3;
+            letter-spacing: -0.2px;
+            margin: 0;
         }
-        .qnu-hero p {
-            margin: 6px 0 0 0;
-            font-size: 13.5px;
-            color: #E2EEFF !important;
+        .sb-brand-sub {
+            font-size: 11.5px;
+            color: #BAE6FD !important;
+            margin-top: 3px;
+            font-weight: 500;
         }
-        /* Dải quy trình 3 bước & ghi chú minh bạch Chế độ B */
-        .flow-strip {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            background: #FFFFFF;
+        .sb-section-lbl {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: #64748B !important;
+            margin: 14px 0 6px 0;
+        }
+        .sb-info-card {
+            background: #F8FAFC;
             border: 1px solid #E2E8F0;
             border-radius: 10px;
-            padding: 10px 16px;
-            margin-bottom: 10px;
-            font-size: 12.8px;
-            color: #334155;
+            padding: 12px 14px;
+            margin-top: 10px;
         }
-        .flow-step {
+        .sb-info-row {
             display: flex;
+            justify-content: space-between;
             align-items: center;
-            gap: 8px;
+            padding: 5px 0;
+            border-bottom: 1px dashed #E2E8F0;
+            font-size: 12.2px;
+            color: #475569 !important;
         }
-        .flow-num {
+        .sb-info-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .sb-info-val {
+            font-weight: 600;
+            color: #0F172A !important;
+        }
+        .sb-code-pill {
+            background: #EFF6FF !important;
+            color: #1D4ED8 !important;
+            border: 1px solid #BFDBFE;
+            padding: 1px 7px;
+            border-radius: 5px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* 3. SỬA TRIỆT ĐỂ WIDGET STREAMLIT (SELECTBOX, TEXTAREA, CODE, EXPANDER) */
+        code {
+            background-color: #EFF6FF !important;
+            color: #1D4ED8 !important;
+            border: 1px solid #DBEAFE !important;
+            padding: 2px 6px !important;
+            border-radius: 5px !important;
+            font-size: 0.85em !important;
+        }
+        [data-baseweb="select"] > div {
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+            border: 1px solid #CBD5E1 !important;
+            border-radius: 10px !important;
+            min-height: 42px !important;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+        }
+        [data-baseweb="select"] > div:hover {
+            border-color: #0284C7 !important;
+        }
+        [data-baseweb="select"] * {
+            color: #0F172A !important;
+            background-color: transparent !important;
+        }
+        [data-baseweb="select"] svg {
+            fill: #475569 !important;
+        }
+        [data-baseweb="popover"], [data-baseweb="menu"], ul[role="listbox"] {
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+            border: 1px solid #E2E8F0 !important;
+            border-radius: 10px !important;
+        }
+        li[role="option"] {
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+        }
+        li[role="option"]:hover, li[role="option"][aria-selected="true"] {
+            background-color: #EFF6FF !important;
+            color: #0056B3 !important;
+        }
+        textarea, input[type="text"] {
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+            border: 1px solid #CBD5E1 !important;
+            border-radius: 10px !important;
+            font-size: 14px !important;
+            line-height: 1.6 !important;
+        }
+        textarea:focus, input[type="text"]:focus {
+            border-color: #0284C7 !important;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14) !important;
+        }
+        [data-testid="stExpander"] {
+            background-color: #FFFFFF !important;
+            border: 1px solid #E2E8F0 !important;
+            border-radius: 10px !important;
+        }
+        [data-testid="stExpander"] summary, [data-testid="stExpander"] summary * {
+            color: #0F172A !important;
+            font-weight: 600 !important;
+        }
+
+        /* 4. NÚT BẤM CHUẨN SAAS — CHỮ TRẮNG TƯƠNG PHẢN TUYỆT ĐỐI */
+        .stButton > button[kind="primary"] {
+            background: linear-gradient(135deg, #0056B3 0%, #0284C7 100%) !important;
+            color: #FFFFFF !important;
+            border: none !important;
+            border-radius: 10px !important;
+            padding: 0.6rem 1.6rem !important;
+            font-weight: 600 !important;
+            font-size: 14px !important;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28) !important;
+            transition: all 0.18s ease !important;
+        }
+        .stButton > button[kind="primary"] *,
+        .stButton > button[kind="primary"] p,
+        .stButton > button[kind="primary"] span {
+            color: #FFFFFF !important;
+        }
+        .stButton > button[kind="primary"]:hover {
+            background: linear-gradient(135deg, #004494 0%, #0369A1 100%) !important;
+            transform: translateY(-1px) !important;
+            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.36) !important;
+        }
+        .stButton > button:not([kind="primary"]) {
+            background-color: #FFFFFF !important;
+            color: #0056B3 !important;
+            border: 1px solid #CBD5E1 !important;
+            border-radius: 10px !important;
+            padding: 0.55rem 1.1rem !important;
+            font-weight: 600 !important;
+            font-size: 13.5px !important;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+            transition: all 0.15s ease !important;
+        }
+        .stButton > button:not([kind="primary"]) *,
+        .stButton > button:not([kind="primary"]) p {
+            color: #0056B3 !important;
+        }
+        .stButton > button:not([kind="primary"]):hover {
+            background-color: #EFF6FF !important;
+            border-color: #0284C7 !important;
+        }
+
+        /* 5. HERO BANNER HIỆN ĐẠI HAI CỘT (CHỮ TRẮNG TINH KHÔI) */
+        .hero-card {
+            background: linear-gradient(125deg, #0B1F3A 0%, #004E92 55%, #0284C7 100%);
+            padding: 24px 28px;
+            border-radius: 16px;
+            box-shadow: 0 10px 28px rgba(11, 31, 58, 0.16);
+            margin-bottom: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-left {
+            flex: 1 1 540px;
+        }
+        .hero-badge {
             display: inline-flex;
             align-items: center;
-            justify-content: center;
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            background: #E0F2FE;
-            color: #0369A1;
+            gap: 6px;
+            background: rgba(255, 217, 84, 0.16);
+            color: #FDE047 !important;
+            border: 1px solid rgba(253, 224, 71, 0.38);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 11px;
             font-weight: 700;
-            font-size: 12px;
-            flex-shrink: 0;
+            letter-spacing: 0.6px;
+            margin-bottom: 10px;
         }
-        .flow-arrow {
-            color: #94A3B8;
-            font-weight: 700;
+        .hero-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #FFFFFF !important;
+            line-height: 1.28;
+            letter-spacing: -0.3px;
+            margin: 0 0 8px 0;
         }
-        .mode-note {
-            background: #EFF6FF;
-            border: 1px solid #BFDBFE;
-            border-radius: 8px;
-            padding: 8px 14px;
-            font-size: 12.3px;
-            color: #1E3A8A;
-            margin-bottom: 14px;
+        .hero-sub {
+            font-size: 13.5px;
+            color: #E0F2FE !important;
+            margin: 0;
             line-height: 1.5;
         }
-        /* Thẻ đối chiếu nhãn thực tế khi lấy mẫu WebMD */
-        .gt-banner {
+        .hero-sub b {
+            color: #FFFFFF !important;
+        }
+        .hero-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .hero-stat-pill {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(6px);
+            border-radius: 12px;
+            padding: 10px 14px;
+            min-width: 118px;
+        }
+        .hero-stat-lbl {
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #BAE6FD !important;
+            font-weight: 600;
+        }
+        .hero-stat-val {
+            font-size: 16px;
+            font-weight: 800;
+            color: #FFFFFF !important;
+            margin-top: 2px;
+        }
+
+        /* 6. TABS HIỆN ĐẠI */
+        .stTabs [data-baseweb="tab-list"] {
+            gap: 6px;
             background: #FFFFFF;
-            border: 1px solid #CBD5E1;
-            border-left: 4px solid #0284C7;
-            border-radius: 10px;
-            padding: 10px 15px;
-            margin-bottom: 12px;
-            font-size: 13px;
-            color: #0F172A;
+            padding: 5px;
+            border-radius: 12px;
+            border: 1px solid #E2E8F0;
+            margin-bottom: 16px;
+        }
+        .stTabs [data-baseweb="tab"] {
+            color: #475569 !important;
+            font-weight: 600 !important;
+            font-size: 13.5px !important;
+            padding: 9px 18px !important;
+            border-radius: 8px !important;
+            border: none !important;
+        }
+        .stTabs [data-baseweb="tab"] p {
+            color: inherit !important;
+            font-weight: 600 !important;
+        }
+        .stTabs [aria-selected="true"] {
+            background-color: #EFF6FF !important;
+            color: #0056B3 !important;
+        }
+        .stTabs [data-baseweb="tab-highlight"] {
+            display: none !important;
+        }
+
+        /* 7. PIPELINE STEPPER & MODE NOTICE */
+        .flow-strip {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 11px 18px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            color: #334155 !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+        }
+        .flow-step {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+        .flow-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #0056B3;
+            color: #FFFFFF !important;
+            font-weight: 700;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+        .flow-arrow {
+            color: #94A3B8 !important;
+            font-weight: 700;
+        }
+        .mode-note {
+            background: #F0F9FF;
+            border: 1px solid #BAE6FD;
+            border-left: 4px solid #0284C7;
+            border-radius: 10px;
+            padding: 10px 15px;
+            font-size: 12.6px;
+            color: #0C4A6E !important;
+            margin-bottom: 14px;
+            line-height: 1.55;
+        }
+        .mode-note b {
+            color: #075985 !important;
+        }
+
+        /* 8. THẺ KPI KẾT QUẢ + THANH TIẾN TRÌNH ĐỘ TIN CẬY */
+        .result-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 18px 20px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+            height: 100%;
+        }
+        .card-title {
+            font-size: 11.2px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.55px;
+            color: #64748B !important;
+            margin-bottom: 8px;
+        }
+        .card-value {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            margin: 0;
+        }
+        .card-sub {
+            font-size: 12.8px;
+            color: #475569 !important;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+        .conf-track {
+            width: 100%;
+            height: 7px;
+            background: #F1F5F9;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        .conf-fill {
+            height: 100%;
+            border-radius: 999px;
+        }
+        .status-pill {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+        .pill-keep {
+            background: #F1F5F9;
+            color: #475569 !important;
+            border: 1px solid #E2E8F0;
+        }
+        .pill-fix {
+            background: #FEF3C7;
+            color: #B45309 !important;
+            border: 1px solid #FDE68A;
+        }
+
+        /* 9. THANH ĐỐI CHIẾU NHÃN THỰC TẾ WEBMD */
+        .gt-banner {
+            background: #FFFFFF;
+            border: 1px solid #CBD5E1;
+            border-left: 4px solid #0284C7;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 14px;
+            font-size: 13.2px;
+            color: #0F172A !important;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
         }
         .gt-badge-ok {
             background: #DCFCE7;
-            color: #166534;
-            padding: 2px 9px;
+            color: #166534 !important;
+            border: 1px solid #BBF7D0;
+            padding: 3px 10px;
             border-radius: 999px;
             font-size: 12px;
             font-weight: 600;
         }
         .gt-badge-miss {
             background: #FEF3C7;
-            color: #92400E;
-            padding: 2px 9px;
+            color: #92400E !important;
+            border: 1px solid #FDE68A;
+            padding: 3px 10px;
             border-radius: 999px;
             font-size: 12px;
             font-weight: 600;
         }
-        /* Thẻ kết quả KPI */
-        .result-card {
-            background: #FFFFFF;
-            border: 1px solid #E2E8F0;
-            border-radius: 12px;
-            padding: 16px 18px;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-            height: 100%;
-        }
-        .card-title {
-            font-size: 11.5px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.45px;
-            color: #64748B;
-            margin-bottom: 6px;
-        }
-        .card-value {
-            font-size: 21px;
-            font-weight: 700;
-            margin: 0;
-        }
-        .card-sub {
-            font-size: 12.8px;
-            color: #475569;
-            margin-top: 6px;
-            line-height: 1.45;
-        }
-        .status-pill {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 999px;
-            font-size: 11.5px;
-            font-weight: 600;
-            margin-top: 6px;
-        }
-        .pill-keep {
-            background: #F1F5F9;
-            color: #475569;
-        }
-        .pill-fix {
-            background: #FEF3C7;
-            color: #B45309;
-        }
-        /* Khung tô sáng bằng chứng từ vựng song ngữ */
+
+        /* 10. KHUNG BẰNG CHỨNG TỪ VỰNG SONG NGỮ */
         .evidence-box {
             background: #FFFFFF;
             border: 1px solid #E2E8F0;
-            border-radius: 12px;
-            padding: 15px 18px;
-            margin-top: 12px;
+            border-radius: 14px;
+            padding: 18px 20px;
+            margin-top: 14px;
             margin-bottom: 14px;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
         }
         .evidence-title {
-            font-size: 13px;
+            font-size: 14.5px;
             font-weight: 700;
-            color: #0F172A;
-            margin-bottom: 8px;
+            color: #0F172A !important;
+            margin-bottom: 10px;
         }
         .evidence-sub-lbl {
-            font-size: 11.2px;
+            font-size: 11px;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.35px;
-            color: #64748B;
-            margin-bottom: 5px;
+            letter-spacing: 0.5px;
+            color: #64748B !important;
+            margin-bottom: 6px;
         }
         .evidence-text {
-            font-size: 14px;
-            line-height: 1.75;
-            color: #0F172A;
+            font-size: 14.2px;
+            line-height: 1.8;
+            color: #0F172A !important;
             background: #F8FAFC;
-            padding: 10px 14px;
-            border-radius: 8px;
+            padding: 12px 16px;
+            border-radius: 10px;
             border: 1px solid #E2E8F0;
         }
         .evidence-vn-box {
             margin-top: 10px;
-            background: #F0F7FF;
-            border: 1px solid #BFDBFE;
-            border-radius: 8px;
-            padding: 10px 14px;
-            font-size: 13px;
-            color: #1E293B;
+            background: #F0F9FF;
+            border: 1px solid #BAE6FD;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 13.2px;
+            color: #1E293B !important;
             line-height: 1.65;
         }
         .vn-trans {
-            color: #0F172A;
-            margin-bottom: 6px;
-            padding-bottom: 6px;
-            border-bottom: 1px dashed #BFDBFE;
+            color: #0F172A !important;
+            margin-bottom: 7px;
+            padding-bottom: 7px;
+            border-bottom: 1px dashed #BAE6FD;
         }
         .vn-gloss-grid {
             display: flex;
             flex-wrap: wrap;
             gap: 8px 16px;
-            margin-top: 4px;
-            font-size: 12.5px;
+            margin-top: 5px;
+            font-size: 12.6px;
         }
         .neg-note {
-            margin-top: 8px;
-            padding: 7px 10px;
+            margin-top: 9px;
+            padding: 8px 12px;
             background: #FFFBEB;
             border-left: 3px solid #D97706;
-            border-radius: 5px;
-            font-size: 12.2px;
-            color: #78350F;
+            border-radius: 6px;
+            font-size: 12.4px;
+            color: #78350F !important;
         }
         .tok-pos {
             background: #DCFCE7;
-            color: #166534;
-            padding: 1px 5px;
-            border-radius: 4px;
+            color: #166534 !important;
+            padding: 2px 6px;
+            border-radius: 5px;
             font-weight: 600;
         }
         .tok-neg {
             background: #FEE2E2;
-            color: #991B1B;
-            padding: 1px 5px;
-            border-radius: 4px;
+            color: #991B1B !important;
+            padding: 2px 6px;
+            border-radius: 5px;
             font-weight: 600;
         }
         .tok-negation {
             background: #FEF3C7;
-            color: #92400E;
-            padding: 1px 5px;
-            border-radius: 4px;
+            color: #92400E !important;
+            padding: 2px 6px;
+            border-radius: 5px;
             font-weight: 600;
         }
         .tok-asp {
-            border-bottom: 2px solid #0068C9;
+            border-bottom: 2px solid #0284C7;
             padding-bottom: 1px;
+            font-weight: 600;
         }
         .legend-row {
             display: flex;
             flex-wrap: wrap;
             gap: 14px;
-            margin-top: 9px;
-            font-size: 12px;
-            color: #475569;
+            margin-top: 11px;
+            padding-top: 10px;
+            border-top: 1px solid #F1F5F9;
+            font-size: 12.2px;
+            color: #475569 !important;
         }
-        /* Container viền trắng đồng nhất cho 2 cột XAI */
+
+        /* 11. CONTAINER XAI & THANH XÁC SUẤT 3 LỚP */
         [data-testid="stVerticalBlockBorderWrapper"] {
             background-color: #FFFFFF !important;
             border: 1px solid #E2E8F0 !important;
-            border-radius: 12px !important;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+            border-radius: 14px !important;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
         }
         .panel-heading {
-            font-size: 15px;
+            font-size: 15.5px;
             font-weight: 700;
-            color: #0F172A;
+            color: #0F172A !important;
             margin: 0 0 4px 0;
         }
         .panel-caption {
-            font-size: 12.5px;
-            color: #64748B;
-            margin: 0 0 10px 0;
+            font-size: 12.6px;
+            color: #64748B !important;
+            margin: 0 0 12px 0;
         }
         .rule-step {
             background: #F8FAFC;
-            border-left: 3px solid #0068C9;
-            border-radius: 6px;
-            padding: 8px 12px;
+            border: 1px solid #E2E8F0;
+            border-left: 3.5px solid #0284C7;
+            border-radius: 8px;
+            padding: 9px 13px;
             margin-bottom: 8px;
             font-size: 13px;
-            color: #1E293B;
-            line-height: 1.45;
+            color: #1E293B !important;
+            line-height: 1.5;
         }
         .rule-code {
             display: inline-block;
-            background: #E2E8F0;
-            color: #334155;
+            background: #EFF6FF;
+            color: #1D4ED8 !important;
+            border: 1px solid #DBEAFE;
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-size: 11.5px;
+            font-size: 11.2px;
             padding: 1px 6px;
             border-radius: 4px;
             margin-left: 6px;
+            font-weight: 600;
         }
         .rule-leaf {
-            border-radius: 8px;
-            padding: 10px 14px;
-            font-size: 13.5px;
+            border-radius: 10px;
+            padding: 11px 15px;
+            font-size: 13.6px;
             font-weight: 700;
             margin-top: 8px;
-            margin-bottom: 12px;
+            margin-bottom: 14px;
         }
-        /* Nút bấm đồng bộ xanh QNU */
-        .stButton > button[kind="primary"] {
-            background-color: #0068C9 !important;
-            color: #FFFFFF !important;
-            border: none !important;
-            border-radius: 8px !important;
-            padding: 0.55rem 1.4rem !important;
-            font-weight: 600 !important;
-            box-shadow: 0 2px 6px rgba(0, 104, 201, 0.25) !important;
+        .prob-card {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-top: 6px;
         }
-        .stButton > button[kind="primary"]:hover {
-            background-color: #004F9A !important;
+        .prob-row {
+            margin-bottom: 10px;
         }
-        .stButton > button:not([kind="primary"]) {
-            background-color: #FFFFFF !important;
-            color: #0052A5 !important;
-            border: 1px solid #CBD5E1 !important;
-            border-radius: 8px !important;
-            font-weight: 500 !important;
+        .prob-row:last-child {
+            margin-bottom: 0;
         }
-        .stTabs [data-baseweb="tab-list"] {
+        .prob-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12.4px;
+            font-weight: 600;
+            color: #334155 !important;
+            margin-bottom: 4px;
+        }
+        .prob-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .prob-bar-line {
+            display: flex;
+            align-items: center;
             gap: 8px;
-            border-bottom: 1px solid #CBD5E1;
+            font-size: 11px;
+            color: #64748B !important;
         }
-        .stTabs [data-baseweb="tab"] {
-            color: #475569 !important;
-            font-weight: 600 !important;
-            padding: 8px 16px !important;
+        .prob-bar-track {
+            flex: 1;
+            height: 7px;
+            background: #E2E8F0;
+            border-radius: 999px;
+            overflow: hidden;
         }
-        .stTabs [aria-selected="true"] {
-            color: #0068C9 !important;
-            border-bottom-color: #0068C9 !important;
+        .prob-bar-fill {
+            height: 100%;
+            border-radius: 999px;
         }
-        textarea, input, [data-baseweb="select"] > div {
-            background-color: #FFFFFF !important;
+        .arch-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 18px 20px;
+            height: 100%;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+        }
+        .arch-step-badge {
+            display: inline-block;
+            background: #EFF6FF;
+            color: #0056B3 !important;
+            border: 1px solid #BFDBFE;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .arch-title {
+            font-size: 15px;
+            font-weight: 700;
             color: #0F172A !important;
-            border-color: #CBD5E1 !important;
+            margin-bottom: 6px;
         }
-        label, p, span, li, h2, h3, h4 {
-            color: #1E293B;
+        .arch-body {
+            font-size: 13px;
+            color: #475569 !important;
+            line-height: 1.6;
         }
+
         #MainMenu, footer { visibility: hidden; }
     </style>
     """,
@@ -762,15 +1094,35 @@ def get_dt_decision_path(dt_model, x_df):
     return steps, leaf_cls
 
 
+
 # ==============================================================================
-# HEADER HERO
+# HEADER HERO HIỆN ĐẠI HAI CỘT
 # ==============================================================================
 st.markdown(
     """
-    <div class="qnu-hero">
-        <div class="qnu-badge">SEMINAR MACHINE LEARNING (2026IE46) • TRƯỜNG ĐẠI HỌC QUY NHƠN</div>
-        <h1>Hệ thống Phân tích Cảm xúc Y tế Khả giải (Medical ABSA — XAI)</h1>
-        <p>Sinh viên: <b>Ngô Gia Bảo</b> (MSSV: 4651130003 — Sư phạm Tin học K46) &nbsp;|&nbsp; GVHD: <b>TS. Lê Quang Hùng</b></p>
+    <div class="hero-card">
+        <div class="hero-left">
+            <div class="hero-badge">SEMINAR MACHINE LEARNING (2026IE46) &bull; TRƯỜNG ĐẠI HỌC QUY NHƠN</div>
+            <div class="hero-title">Hệ thống Phân tích Cảm xúc Y tế Khả giải (Medical ABSA — XAI)</div>
+            <p class="hero-sub">
+                Sinh viên: <b>Ngô Gia Bảo</b> (MSSV: 4651130003 &mdash; Sư phạm Tin học K46)
+                &nbsp;|&nbsp; GVHD: <b>TS. Lê Quang Hùng</b>
+            </p>
+        </div>
+        <div class="hero-stats">
+            <div class="hero-stat-pill">
+                <div class="hero-stat-lbl">Dữ liệu WebMD</div>
+                <div class="hero-stat-val">2.000 mẫu</div>
+            </div>
+            <div class="hero-stat-pill">
+                <div class="hero-stat-lbl">Ours-LR (Chế độ A)</div>
+                <div class="hero-stat-val">F1 0.8863</div>
+            </div>
+            <div class="hero-stat-pill">
+                <div class="hero-stat-lbl">Giải thích XAI</div>
+                <div class="hero-stat-val">SHAP &amp; CART</div>
+            </div>
+        </div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -787,21 +1139,31 @@ if data_path is None:
     st.stop()
 
 # ==============================================================================
-# SIDEBAR TINH GỌN, DỄ HIỂU NGAY LẦN ĐẦU
+# SIDEBAR — BẢNG ĐIỀU KHIỂN LÂM SÀNG CHUYÊN NGHIỆP
 # ==============================================================================
 with st.sidebar:
-    st.markdown("### Thiết lập đánh giá")
+    st.markdown(
+        """
+        <div class="sb-brand">
+            <div class="sb-brand-title">Medical ABSA Studio</div>
+            <div class="sb-brand-sub">Two-Stage LLM + XAI &bull; Phiên bản 5.0</div>
+        </div>
+        <div class="sb-section-lbl">1. Cấu hình phân tích</div>
+        """,
+        unsafe_allow_html=True,
+    )
     selected_aspect_label = st.selectbox(
-        "1. Chọn khía cạnh muốn phân tích:",
+        "Khía cạnh thuốc cần đánh giá:",
         list(ASPECT_INFO.keys()),
         help="Mô hình sẽ đánh giá cảm xúc của bệnh nhân theo đúng khía cạnh thuốc bạn chọn.",
     )
     col_y, aspect_key = ASPECT_INFO[selected_aspect_label]
 
-    with st.expander("Kiểm thử nâng cao: Giả lập GĐ1", expanded=False):
+    st.markdown('<div class="sb-section-lbl">2. Kiểm thử nâng cao</div>', unsafe_allow_html=True)
+    with st.expander("Giả lập nhãn Giai đoạn 1 (ỹ)", expanded=False):
         st.caption(
-            "Mặc định hệ thống tự dự đoán Giai đoạn 1 (không rò rỉ dữ liệu). "
-            "Chỉ chọn giả lập khi muốn kiểm tra xem Giai đoạn 2 có tự sửa sai được nếu GĐ1 đoán lệch hay không."
+            "Mặc định hệ thống tự dự đoán Giai đoạn 1 (Zero-Leakage NLP). "
+            "Chọn giả lập khi muốn kiểm chứng khả năng hiệu chỉnh của Giai đoạn 2."
         )
         stage1_mode = st.radio(
             "Nguồn nhãn sơ bộ Giai đoạn 1 (ỹ):",
@@ -814,19 +1176,41 @@ with st.sidebar:
             label_visibility="collapsed",
         )
 
-    st.markdown("---")
-    st.markdown(
-        f"**Thông tin dữ liệu huấn luyện**  \n"
-        f"- Tệp nguồn: `{data_path}`  \n"
-        f"- Quy mô: 2.000 phản hồi WebMD  \n"
-        f"- Chia tập: 1.600 train / 400 test (`seed = 42`)"
-    )
-
 stage1_nlp, ours_lr, ours_dt, z_mean, df_test, live_metrics = load_and_train_models(
     data_path, col_y, aspect_key
 )
 
-# Khởi tạo session_state an toàn bằng callback (KHÔNG BAO GIỜ ghi đè câu người dùng gõ)
+with st.sidebar:
+    st.markdown(
+        f"""
+        <div class="sb-section-lbl">3. Thông số mô hình trực tiếp</div>
+        <div class="sb-info-card">
+            <div class="sb-info-row">
+                <span>Tệp dữ liệu</span>
+                <span class="sb-code-pill">{html.escape(os.path.basename(data_path))}</span>
+            </div>
+            <div class="sb-info-row">
+                <span>Quy mô chuẩn hóa</span>
+                <span class="sb-info-val">2.000 phản hồi</span>
+            </div>
+            <div class="sb-info-row">
+                <span>Phân chia Train / Test</span>
+                <span class="sb-info-val">1.600 / 400 (seed 42)</span>
+            </div>
+            <div class="sb-info-row">
+                <span>Live Ours-LR (Chế độ B)</span>
+                <span class="sb-info-val">F1 {live_metrics['lr_f1']:.4f}</span>
+            </div>
+            <div class="sb-info-row">
+                <span>Độ hiệu chuẩn (ECE)</span>
+                <span class="sb-info-val">{live_metrics['lr_ece']:.4f}</span>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+# Khởi tạo session_state an toàn bằng callback
 if "demo_text" not in st.session_state:
     st.session_state["demo_text"] = PRESETS["Ví dụ 1 — Có từ phủ định ('no nausea or headache')"]
 if "preset_choice" not in st.session_state:
@@ -858,9 +1242,10 @@ def on_pick_random_sample():
 # ==============================================================================
 # TABS CHÍNH
 # ==============================================================================
-tab1, tab2 = st.tabs([
-    "1. Dự đoán & Giải thích trực tiếp",
+tab1, tab2, tab3 = st.tabs([
+    "1. Phân tích & Giải thích trực tiếp",
     "2. Bảng kết quả, Biểu đồ & Công bằng (WebMD)",
+    "3. Kiến trúc & Phương pháp (2026IE46)",
 ])
 
 with tab1:
@@ -868,9 +1253,9 @@ with tab1:
         """
         <div class="flow-strip">
             <div class="flow-step"><span class="flow-num">1</span><span><b>Nhập phản hồi thuốc</b> (tiếng Anh chuẩn WebMD)</span></div>
-            <span class="flow-arrow">→</span>
-            <div class="flow-step"><span class="flow-num">2</span><span><b>Giai đoạn 1</b> đoán nhãn cảm xúc sơ bộ (ỹ)</span></div>
-            <span class="flow-arrow">→</span>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step"><span class="flow-num">2</span><span><b>Giai đoạn 1</b> dự đoán nhãn cảm xúc sơ bộ (ỹ)</span></div>
+            <span class="flow-arrow">&rarr;</span>
             <div class="flow-step"><span class="flow-num">3</span><span><b>Giai đoạn 2</b> hiệu chỉnh &amp; giải thích bằng <b>SHAP / Luật cây</b></span></div>
         </div>
         """,
@@ -880,36 +1265,47 @@ with tab1:
     st.markdown(
         f"""
         <div class="mode-note">
-            <b>Minh bạch kỹ thuật:</b> Bản demo trực tiếp sử dụng mô hình <b>Chế độ B (Zero-Leakage 5-Fold OOF NLP — Macro-F1 = {live_metrics['lr_f1']:.4f}, ECE = {live_metrics['lr_ece']:.4f})</b>
-            để chạy tức thì không cần API LLM trả phí. Toàn bộ kết quả đối sánh Chế độ A (Macro-F1 = <b>0.8863</b>) và Chế độ B được trình bày đầy đủ ở <b>Tab 2</b>.
+            <b>Minh bạch kỹ thuật:</b> Bản demo trực tiếp chạy mô hình <b>Chế độ B (Zero-Leakage 5-Fold OOF NLP &mdash; Macro-F1 = {live_metrics['lr_f1']:.4f}, ECE = {live_metrics['lr_ece']:.4f})</b>
+            để suy luận tức thì không cần API LLM trả phí. Toàn bộ kết quả đối sánh Chế độ A (Macro-F1 = <b>0.8863</b>) và Chế độ B nằm tại <b>Tab 2</b>.
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    c_sel, c_btn = st.columns([3.4, 1.1])
-    with c_sel:
-        st.selectbox(
-            "Chọn nhanh một câu mẫu hoặc tự gõ phản hồi mới bên dưới:",
-            ["(Tự nhập văn bản)"] + list(PRESETS.keys()),
-            key="preset_choice",
-            on_change=on_preset_change,
-        )
-    with c_btn:
-        st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
-        st.button(
-            "Lấy 1 mẫu thật từ WebMD",
-            use_container_width=True,
-            on_click=on_pick_random_sample,
+    with st.container(border=True):
+        c_sel, c_btn = st.columns([3.3, 1.2])
+        with c_sel:
+            st.selectbox(
+                "Chọn nhanh câu mẫu minh họa hoặc tự nhập phản hồi mới:",
+                ["(Tự nhập văn bản)"] + list(PRESETS.keys()),
+                key="preset_choice",
+                on_change=on_preset_change,
+            )
+        with c_btn:
+            st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
+            st.button(
+                "Lấy 1 mẫu thật từ WebMD",
+                use_container_width=True,
+                on_click=on_pick_random_sample,
+            )
+
+        user_text = st.text_area(
+            "Nội dung phản hồi của bệnh nhân (tiếng Anh):",
+            key="demo_text",
+            height=96,
+            placeholder="Nhập đánh giá thuốc bằng tiếng Anh (ví dụ: Works great for my pain with no nausea or dizziness)...",
         )
 
-    user_text = st.text_area(
-        "Nội dung phản hồi của bệnh nhân (tiếng Anh):",
-        key="demo_text",
-        height=92,
-    )
-
-    run_clicked = st.button("Phân tích & Giải thích kết quả", type="primary")
+        b_left, b_right = st.columns([1.4, 3.0])
+        with b_left:
+            run_clicked = st.button("Phân tích & Giải thích kết quả", type="primary", use_container_width=True)
+        with b_right:
+            st.markdown(
+                "<div style='padding-top:10px; font-size:12.4px; color:#64748B;'>"
+                "Hệ thống tự động trích xuất 9 đặc trưng ngôn ngữ Φ, tính đóng góp SHAP tuyến tính và đường đi luật cây CART."
+                "</div>",
+                unsafe_allow_html=True,
+            )
 
     if run_clicked or "has_run_once" not in st.session_state:
         st.session_state["has_run_once"] = True
@@ -944,17 +1340,17 @@ with tab1:
             cls_idx = int(np.where(clf.classes_ == lr_pred)[0][0])
             shap_contrib = clf.coef_[cls_idx] * (z_in - z_mean)
 
-            # 1. KHUNG TÔ SÁNG TỪ KHÓA SONG NGỮ (TIẾNG ANH GỐC + GIẢI NGHĨA TIẾNG VIỆT)
+            # 1. KHUNG TÔ SÁNG TỪ KHÓA SONG NGỮ
             highlighted_html = highlight_evidence_html(user_text, aspect_key=aspect_key)
             vn_evidence_html = build_vietnamese_evidence_html(user_text, aspect_key=aspect_key)
             st.markdown(
                 f"""
                 <div class="evidence-box">
-                    <div class="evidence-title">Bằng chứng từ vựng hệ thống trích xuất được từ câu phản hồi</div>
-                    <div class="evidence-sub-lbl">Câu gốc (Tiếng Anh — WebMD):</div>
+                    <div class="evidence-title">Bằng chứng từ vựng hệ thống trích xuất từ phản hồi</div>
+                    <div class="evidence-sub-lbl">Câu gốc (Tiếng Anh &mdash; WebMD):</div>
                     <div class="evidence-text">{highlighted_html}</div>
                     <div class="evidence-vn-box">
-                        <div class="evidence-sub-lbl" style="color:#0369A1;">Diễn giải bằng tiếng Việt:</div>
+                        <div class="evidence-sub-lbl" style="color:#0369A1 !important;">Diễn giải bằng tiếng Việt:</div>
                         {vn_evidence_html}
                     </div>
                     <div class="legend-row">
@@ -968,7 +1364,7 @@ with tab1:
                 unsafe_allow_html=True,
             )
 
-            # Nếu đang xem mẫu thật lấy từ tập kiểm thử WebMD -> hiện thanh đối chiếu Nhãn thực tế vs Dự đoán
+            # Thanh đối chiếu nhãn thực tế khi chọn mẫu thật từ WebMD
             gt = st.session_state.get("ground_truth_meta")
             if gt and gt.get("text") == user_text.strip() and gt.get("col_y") == col_y:
                 true_lbl = gt["true_label"]
@@ -984,8 +1380,8 @@ with tab1:
                     f"""
                     <div class="gt-banner">
                         <div>
-                            <b>Mẫu kiểm thử thật từ WebMD</b> — Thuốc: <b>{html.escape(gt['drug'])}</b> &nbsp;|&nbsp;
-                            Nhãn bệnh nhân chấm thực tế: <b style="color:{LABEL_COLOR[true_lbl]};">{LABEL_MAP[true_lbl]}</b>
+                            <b>Mẫu kiểm thử thật từ WebMD</b> &mdash; Thuốc: <b>{html.escape(gt['drug'])}</b> &nbsp;|&nbsp;
+                            Nhãn bệnh nhân chấm thực tế: <b style="color:{LABEL_COLOR[true_lbl]} !important;">{LABEL_MAP[true_lbl]}</b>
                         </div>
                         <div style="display:flex; gap:8px; flex-wrap:wrap;">{lr_match}{dt_match}</div>
                     </div>
@@ -993,7 +1389,9 @@ with tab1:
                     unsafe_allow_html=True,
                 )
 
-            # 2. 3 THẺ KPI THEO LUỒNG BƯỚC 1 -> BƯỚC 2A / 2B
+            # 2. 3 THẺ KPI CÓ THANH ĐỘ TIN CẬY TRỰC QUAN
+            lr_conf = float(np.max(lr_proba) * 100.0)
+            dt_conf = float(np.max(dt_proba) * 100.0)
             lr_status = (
                 "<span class='status-pill pill-keep'>Giữ nguyên nhãn GĐ1</span>"
                 if lr_pred == v_llm_val
@@ -1009,10 +1407,10 @@ with tab1:
             with k1:
                 st.markdown(
                     f"""
-                    <div class="result-card" style="border-left: 4px solid #0068C9;">
-                        <div class="card-title">Bước 1 • Dự đoán sơ bộ (GĐ1)</div>
-                        <div class="card-value" style="color:{LABEL_COLOR[v_llm_val]};">{LABEL_MAP[v_llm_val]}</div>
-                        <div class="card-sub">Nguồn: <b>{source_short}</b></div>
+                    <div class="result-card" style="border-top: 4px solid #0284C7;">
+                        <div class="card-title">Bước 1 &bull; Dự đoán sơ bộ (GĐ1)</div>
+                        <div class="card-value" style="color:{LABEL_COLOR[v_llm_val]} !important;">{LABEL_MAP[v_llm_val]}</div>
+                        <div class="card-sub">Nguồn tín hiệu: <b>{source_short}</b><br/>Đóng vai trò đặc trưng chủ đạo <b>v_llm</b> cho Giai đoạn 2.</div>
                     </div>
                     """,
                     unsafe_allow_html=True,
@@ -1020,10 +1418,12 @@ with tab1:
             with k2:
                 st.markdown(
                     f"""
-                    <div class="result-card" style="border-left: 4px solid {LABEL_COLOR[lr_pred]};">
-                        <div class="card-title">Bước 2A • Hiệu chỉnh Tuyến tính (Ours-LR)</div>
-                        <div class="card-value" style="color:{LABEL_COLOR[lr_pred]};">{LABEL_MAP[lr_pred]}</div>
-                        <div class="card-sub">Độ tin cậy Softmax: <b>{np.max(lr_proba)*100:.1f}%</b><br/>{lr_status}</div>
+                    <div class="result-card" style="border-top: 4px solid {LABEL_COLOR[lr_pred]};">
+                        <div class="card-title">Bước 2A &bull; Tuyến tính (Ours-LR)</div>
+                        <div class="card-value" style="color:{LABEL_COLOR[lr_pred]} !important;">{LABEL_MAP[lr_pred]}</div>
+                        <div class="card-sub">Độ tin cậy Softmax: <b>{lr_conf:.1f}%</b></div>
+                        <div class="conf-track"><div class="conf-fill" style="width:{lr_conf:.1f}%; background:{LABEL_COLOR[lr_pred]};"></div></div>
+                        <div>{lr_status}</div>
                     </div>
                     """,
                     unsafe_allow_html=True,
@@ -1031,10 +1431,12 @@ with tab1:
             with k3:
                 st.markdown(
                     f"""
-                    <div class="result-card" style="border-left: 4px solid {LABEL_COLOR[dt_pred]};">
-                        <div class="card-title">Bước 2B • Luật cây quyết định (Ours-DT)</div>
-                        <div class="card-value" style="color:{LABEL_COLOR[dt_pred]};">{LABEL_MAP[dt_pred]}</div>
-                        <div class="card-sub">Độ tin cậy nút lá: <b>{np.max(dt_proba)*100:.1f}%</b><br/>{dt_status}</div>
+                    <div class="result-card" style="border-top: 4px solid {LABEL_COLOR[dt_pred]};">
+                        <div class="card-title">Bước 2B &bull; Luật cây (Ours-DT)</div>
+                        <div class="card-value" style="color:{LABEL_COLOR[dt_pred]} !important;">{LABEL_MAP[dt_pred]}</div>
+                        <div class="card-sub">Độ tin cậy nút lá: <b>{dt_conf:.1f}%</b></div>
+                        <div class="conf-track"><div class="conf-fill" style="width:{dt_conf:.1f}%; background:{LABEL_COLOR[dt_pred]};"></div></div>
+                        <div>{dt_status}</div>
                     </div>
                     """,
                     unsafe_allow_html=True,
@@ -1042,7 +1444,7 @@ with tab1:
 
             st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
 
-            # 3. HAI CỘT GIẢI THÍCH XAI ĐÓNG KHUNG ĐỒNG NHẤT
+            # 3. HAI CỘT GIẢI THÍCH XAI ĐỒNG BỘ
             col_l, col_r = st.columns([1.15, 1.0])
 
             with col_l:
@@ -1059,14 +1461,14 @@ with tab1:
                         "SHAP": shap_contrib,
                     }).sort_values("SHAP", key=np.abs, ascending=True)
 
-                    fig, ax = plt.subplots(figsize=(6.4, 4.0), dpi=150)
+                    fig, ax = plt.subplots(figsize=(6.4, 4.1), dpi=160)
                     fig.patch.set_facecolor("#FFFFFF")
                     ax.set_facecolor("#FFFFFF")
-                    bar_colors = ["#0068C9" if v >= 0 else "#DC2626" for v in shap_df["SHAP"]]
-                    bars = ax.barh(shap_df["Nhãn"], shap_df["SHAP"], color=bar_colors, height=0.60)
-                    ax.axvline(0, color="#334155", linewidth=0.9)
+                    bar_colors = ["#0284C7" if v >= 0 else "#E11D48" for v in shap_df["SHAP"]]
+                    bars = ax.barh(shap_df["Nhãn"], shap_df["SHAP"], color=bar_colors, height=0.58)
+                    ax.axvline(0, color="#334155", linewidth=1.0)
                     for bar, val in zip(bars, shap_df["SHAP"]):
-                        offset = 0.02 if val >= 0 else -0.02
+                        offset = 0.025 if val >= 0 else -0.025
                         ha = "left" if val >= 0 else "right"
                         ax.text(
                             val + offset,
@@ -1074,19 +1476,19 @@ with tab1:
                             f"{val:+.2f}",
                             va="center",
                             ha=ha,
-                            fontsize=7.8,
-                            color="#334155",
+                            fontsize=8.0,
+                            color="#0F172A",
                             fontweight="bold",
                         )
-                    max_abs = max(0.3, float(np.max(np.abs(shap_df["SHAP"]))))
-                    ax.set_xlim(-max_abs * 1.25, max_abs * 1.28)
-                    ax.set_xlabel(f"Mức đóng góp SHAP vào lớp {LABEL_MAP[lr_pred]}", fontsize=8.8, color="#334155")
+                    max_abs = max(0.32, float(np.max(np.abs(shap_df["SHAP"]))))
+                    ax.set_xlim(-max_abs * 1.28, max_abs * 1.30)
+                    ax.set_xlabel(f"Mức đóng góp SHAP vào lớp {LABEL_MAP[lr_pred]}", fontsize=8.8, color="#334155", fontweight="bold")
                     ax.tick_params(colors="#1E293B", labelsize=8.3)
                     ax.spines["top"].set_visible(False)
                     ax.spines["right"].set_visible(False)
                     ax.spines["left"].set_color("#CBD5E1")
                     ax.spines["bottom"].set_color("#CBD5E1")
-                    ax.grid(axis="x", linestyle="--", color="#E2E8F0")
+                    ax.grid(axis="x", linestyle="--", color="#E2E8F0", alpha=0.8)
                     plt.tight_layout()
                     st.pyplot(fig)
                     plt.close(fig)
@@ -1100,26 +1502,48 @@ with tab1:
                         for idx_s, (desc, formula) in enumerate(steps_vn, start=1)
                     )
                     leaf_html = (
-                        f"<div class='rule-leaf' style='background:{LABEL_BG[leaf_cls]}; color:{LABEL_COLOR[leaf_cls]};'>"
-                        f"→ Kết luận cuối tại nút lá: {LABEL_MAP[leaf_cls]} ({np.max(dt_proba)*100:.1f}%)</div>"
+                        f"<div class='rule-leaf' style='background:{LABEL_BG[leaf_cls]}; color:{LABEL_COLOR[leaf_cls]} !important;'>"
+                        f"&rarr; Kết luận cuối tại nút lá: {LABEL_MAP[leaf_cls]} ({dt_conf:.1f}%)</div>"
                     )
+
+                    # Thanh so sánh xác suất 3 lớp trực quan giữa Ours-LR và Ours-DT
+                    class_meta = [
+                        ("Tiêu cực (−1)", "#DC2626", lr_proba[0] * 100, dt_proba[0] * 100),
+                        ("Trung tính (0)", "#D97706", lr_proba[1] * 100, dt_proba[1] * 100),
+                        ("Tích cực (+1)", "#16A34A", lr_proba[2] * 100, dt_proba[2] * 100),
+                    ]
+                    prob_rows_html = ""
+                    for cname, ccol, p_lr, p_dt in class_meta:
+                        prob_rows_html += f"""
+                        <div class="prob-row">
+                            <div class="prob-head">
+                                <span>{cname}</span>
+                                <span>LR: <b>{p_lr:.1f}%</b> &nbsp;|&nbsp; DT: <b>{p_dt:.1f}%</b></span>
+                            </div>
+                            <div class="prob-bars">
+                                <div class="prob-bar-line">
+                                    <span style="width:24px;">LR</span>
+                                    <div class="prob-bar-track"><div class="prob-bar-fill" style="width:{p_lr:.1f}%; background:{ccol};"></div></div>
+                                </div>
+                                <div class="prob-bar-line">
+                                    <span style="width:24px;">DT</span>
+                                    <div class="prob-bar-track"><div class="prob-bar-fill" style="width:{p_dt:.1f}%; background:#64748B;"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                        """
+
                     st.markdown(
                         f"""
                         <div class="panel-heading">Cách cây quyết định Ours-DT suy luận (Luật IF–THEN)</div>
                         <div class="panel-caption">Mỗi nhánh kiểm tra một đặc trưng cụ thể trước khi chốt nhãn cảm xúc.</div>
                         {steps_html}
                         {leaf_html}
+                        <div class="evidence-sub-lbl" style="margin-top:6px;">Phân bố xác suất 3 lớp (Ours-LR vs Ours-DT):</div>
+                        <div class="prob-card">{prob_rows_html}</div>
                         """,
                         unsafe_allow_html=True,
                     )
-
-                    st.markdown("**So sánh xác suất 3 lớp giữa Ours-LR và Ours-DT**")
-                    prob_df = pd.DataFrame({
-                        "Lớp cảm xúc": ["Tiêu cực (−1)", "Trung tính (0)", "Tích cực (+1)"],
-                        "Ours-LR (%)": [f"{p*100:.1f}%" for p in lr_proba],
-                        "Ours-DT (%)": [f"{p*100:.1f}%" for p in dt_proba],
-                    })
-                    st.dataframe(prob_df, use_container_width=True, hide_index=True)
 
             with st.expander("Xem chi tiết bảng số liệu 9 đặc trưng Φ trích xuất từ câu vừa nhập"):
                 feat_table = pd.DataFrame({
@@ -1133,7 +1557,7 @@ with tab2:
     st.markdown("#### Chỉ số thực nghiệm trọng tâm trên tập kiểm thử WebMD (n = 400, seed = 42)")
     s1, s2, s3, s4 = st.columns(4)
     kpi_cards = [
-        (s1, "Ours-LR (Chế độ A)", "0.8863", "Macro-F1 | Acc 90.75% (+0.3534 vs SVM)", "#0068C9"),
+        (s1, "Ours-LR (Chế độ A)", "0.8863", "Macro-F1 | Acc 90.75% (+0.3534 vs SVM)", "#0056B3"),
         (s2, "Độ hiệu chuẩn Ours-DT", "0.0254", "ECE thấp hơn 4 lần so với Ours-LR (0.1061)", "#16A34A"),
         (s3, "Ours-LR (Zero-Leakage)", f"{live_metrics['lr_f1']:.4f}", f"Chế độ B (5-Fold OOF) | ECE {live_metrics['lr_ece']:.4f}", "#0284C7"),
         (s4, "Chênh lệch công bằng tuổi", "9.80 điểm %", "Nhóm 35–44 (0.9323) vs 25–34 (0.8343)", "#D97706"),
@@ -1142,16 +1566,15 @@ with tab2:
         with col_box:
             st.markdown(
                 f"""
-                <div class="result-card" style="border-top: 3px solid {color};">
+                <div class="result-card" style="border-top: 4px solid {color};">
                     <div class="card-title">{title}</div>
-                    <div class="card-value" style="color:{color};">{val}</div>
+                    <div class="card-value" style="color:{color} !important;">{val}</div>
                     <div class="card-sub">{sub}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
 
-    # Hiển thị 2 biểu đồ thực nghiệm Colab độ phân giải cao (nếu có trong kho)
     fig1_path = find_existing_file([
         "confusion_matrix_ours_lr_dt.png",
         os.path.join("figures", "confusion_matrix_ours_lr_dt.png"),
@@ -1169,20 +1592,92 @@ with tab2:
         if fig1_path:
             with fc1:
                 with st.container(border=True):
-                    st.image(fig1_path, caption="Hình 4.1 — Ma trận nhầm lẫn Ours-LR (chuẩn hóa) và Ours-DT (max_depth = 4)", use_container_width=True)
+                    st.image(
+                        fig1_path,
+                        caption="Hình 4.1 — Ma trận nhầm lẫn Ours-LR (chuẩn hóa) và Ours-DT (max_depth = 4)",
+                        use_container_width=True,
+                    )
         if fig2_path:
             with fc2:
                 with st.container(border=True):
-                    st.image(fig2_path, caption="Hình 4.2 — Tầm quan trọng đặc trưng trung bình Mean |SHAP| (Ours-LR)", use_container_width=True)
+                    st.image(
+                        fig2_path,
+                        caption="Hình 4.2 — Tầm quan trọng đặc trưng trung bình Mean |SHAP| (Ours-LR)",
+                        use_container_width=True,
+                    )
 
     st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
-    for title, fname in [
-        ("Bảng 4.1 — Đối sánh 8 cấu hình mô hình & Hiệu chuẩn xác suất", "ket_qua_doi_sanh_webmd.csv"),
-        ("Bảng 4.2 — Nghiên cứu cắt bỏ đặc trưng (Ablation Study)", "ket_qua_ablation_webmd.csv"),
-        ("Bảng 4.3 — Mở rộng Đa khía cạnh WebMD (Satisfaction / Effectiveness / EaseofUse)", "ket_qua_da_khia_canh_webmd.csv"),
-        ("Bảng 4.4 — Kiểm toán Công bằng phân nhóm (Giới tính & Độ tuổi)", "ket_qua_cong_bang_phan_nhom.csv"),
-    ]:
-        fpath = find_existing_file([fname, os.path.join("results", fname)])
-        if fpath:
-            st.markdown(f"**{title}**")
-            st.dataframe(pd.read_csv(fpath), use_container_width=True, hide_index=True)
+    st.markdown("#### Bảng số liệu đối sánh & Kiểm toán chi tiết")
+    bt1, bt2, bt3, bt4 = st.tabs([
+        "Bảng 4.1 • Đối sánh 8 mô hình",
+        "Bảng 4.2 • Cắt bỏ (Ablation)",
+        "Bảng 4.3 • Đa khía cạnh WebMD",
+        "Bảng 4.4 • Công bằng phân nhóm",
+    ])
+    table_specs = [
+        (bt1, "ket_qua_doi_sanh_webmd.csv", "Đối sánh 8 cấu hình mô hình (TF-IDF+SVM/XGBoost, Chế độ A & Chế độ B) kèm chỉ số hiệu chuẩn ECE và Brier Score."),
+        (bt2, "ket_qua_ablation_webmd.csv", "Nghiên cứu cắt bỏ từng nhóm đặc trưng trên Ours-LR (bỏ v_llm khiến Macro-F1 tụt từ 0.8863 xuống 0.4008)."),
+        (bt3, "ket_qua_da_khia_canh_webmd.csv", "Mở rộng đánh giá đồng thời trên cả 3 khía cạnh có nhãn thực tế của WebMD: Satisfaction, Effectiveness và Ease of Use."),
+        (bt4, "ket_qua_cong_bang_phan_nhom.csv", "Kiểm toán công bằng phân nhóm theo Giới tính (Sex: lệch 1.59 điểm %) và Độ tuổi (Age: lệch 9.80 điểm %)."),
+    ]
+    for t_box, fname, desc in table_specs:
+        with t_box:
+            fpath = find_existing_file([fname, os.path.join("results", fname)])
+            if fpath:
+                st.caption(desc)
+                st.dataframe(pd.read_csv(fpath), use_container_width=True, hide_index=True)
+            else:
+                st.info(f"Chưa tìm thấy tệp `{fname}` trong kho lưu trữ.")
+
+with tab3:
+    st.markdown("#### Kiến trúc Lai Hai Giai đoạn (Zhang et al., 2025) & Khung Kiểm toán (Kim & Bartolini, 2026)")
+    a1, a2, a3 = st.columns(3)
+    with a1:
+        st.markdown(
+            """
+            <div class="arch-card" style="border-top: 4px solid #0056B3;">
+                <div class="arch-step-badge">GIAI ĐOẠN 1</div>
+                <div class="arch-title">Trích xuất &amp; Dự đoán sơ bộ cục bộ</div>
+                <div class="arch-body">
+                    Mô hình ngôn ngữ lớn mã nguồn mở chạy cục bộ (LLaMA-7B/13B) thực hiện nối chuỗi nhắc lệnh 2 bước (2-shot) để liệt kê khía cạnh và gán nhãn sơ bộ <b>ỹ &isin; {&minus;1, 0, +1}</b> mà vẫn bảo mật tuyệt đối dữ liệu bệnh nhân (HIPAA/PHI).
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with a2:
+        st.markdown(
+            """
+            <div class="arch-card" style="border-top: 4px solid #0284C7;">
+                <div class="arch-step-badge">GIAI ĐOẠN 2</div>
+                <div class="arch-title">Hiệu chỉnh bằng Mô hình Khả giải</div>
+                <div class="arch-body">
+                    Kết hợp nhãn sơ bộ <b>v_llm</b> với 8 đặc trưng ngôn ngữ tường minh (từ tích cực/tiêu cực, phủ định <b>v_neg</b>, từ khóa khía cạnh <b>v_asp</b>, độ dài, cường độ) qua <b>Pipeline(StandardScaler, LogisticRegression)</b> hoặc <b>CART (max_depth=4)</b>.
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with a3:
+        st.markdown(
+            """
+            <div class="arch-card" style="border-top: 4px solid #16A34A;">
+                <div class="arch-step-badge">KIỂM TOÁN XAI &amp; FAIRNESS</div>
+                <div class="arch-title">SHAP, Hiệu chuẩn &amp; Công bằng</div>
+                <div class="arch-body">
+                    Giải thích từng dự đoán bằng <b>SHAP tuyến tính</b> và luật <b>IF&ndash;THEN</b>; bổ sung đầy đủ chỉ số hiệu chuẩn xác suất (<b>ECE, Brier Score</b>) và kiểm toán công bằng theo nhóm nhân khẩu học (<b>Sex, Age</b>) theo Kim &amp; Bartolini (2026).
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
+    feat_doc = pd.DataFrame([
+        ("v_llm", "Nhãn cảm xúc sơ bộ GĐ1", "Nhãn {−1, 0, +1} do Giai đoạn 1 dự đoán — tín hiệu ngữ nghĩa chủ đạo."),
+        ("pos_cnt / neg_cnt / diff_cnt", "Cực tính từ vựng y tế", "Đếm từ tích cực, từ tiêu cực/triệu chứng và hiệu số giữa hai nhóm."),
+        ("v_neg", "Cờ phủ định lâm sàng", "Phát hiện cấu trúc đảo ngược cực tính (not, no, never, without...)."),
+        ("v_asp", "Từ khóa đặc thù khía cạnh", "Thuật ngữ gắn riêng cho Satisfaction/Side Effects, Effectiveness, Ease of Use."),
+        ("len / excl_cnt / upper_cnt", "Độ dài & Cường độ cảm xúc", "Độ dài câu, số dấu chấm than và số từ viết hoa nhấn mạnh."),
+    ], columns=["Ký hiệu đặc trưng", "Nhóm đặc trưng Φ", "Vai trò trong hiệu chỉnh & giải thích XAI"])
+    st.dataframe(feat_doc, use_container_width=True, hide_index=True)
