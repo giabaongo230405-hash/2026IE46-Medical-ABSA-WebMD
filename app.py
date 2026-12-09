@@ -811,7 +811,221 @@ WORD_GLOSS_VN = {
     "injection": "tiêm", "once": "một lần", "twice": "hai lần", "daily": "hằng ngày",
 }
 
+
+# ==============================================================================
+# HỖ TRỢ NHẬP SONG NGỮ (TIẾNG VIỆT <-> TIẾNG ANH LÂM SÀNG CHUẨN WEBMD)
+# ==============================================================================
+VI_DIACRITIC_RE = re.compile(
+    r"[àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]",
+    re.IGNORECASE,
+)
+
+# Bảng ánh xạ cụm từ lâm sàng Việt -> Anh (ưu tiên cụm dài trước)
+VI_TO_EN_PHRASES = [
+    ("không có tác dụng phụ", "no side effects"),
+    ("không bị tác dụng phụ", "no side effects"),
+    ("không gây tác dụng phụ", "no side effects"),
+    ("không tác dụng phụ", "no side effects"),
+    ("ít tác dụng phụ", "no severe side effects"),
+    ("tác dụng phụ nghiêm trọng", "severe side effects"),
+    ("tác dụng phụ nặng", "severe side effects"),
+    ("tác dụng phụ", "side effects"),
+    ("không gây buồn nôn", "no nausea"),
+    ("không bị buồn nôn", "no nausea"),
+    ("hết buồn nôn", "no nausea"),
+    ("không còn đau", "no pain relief"),
+    ("hết đau đầu", "no headache relief"),
+    ("không đau đầu", "no headache"),
+    ("không bị chóng mặt", "no dizziness"),
+    ("không gây chóng mặt", "no dizziness"),
+    ("không có tác dụng", "not effective failed"),
+    ("không hiệu quả", "not effective failed"),
+    ("kém hiệu quả", "ineffective poor"),
+    ("hiệu quả rất tốt", "very effective great worked"),
+    ("rất hiệu quả", "very effective worked great"),
+    ("hiệu quả tốt", "effective good worked"),
+    ("hiệu quả cao", "very effective excellent"),
+    ("rất tốt", "very good great"),
+    ("rất hài lòng", "very happy satisfied great"),
+    ("không hài lòng", "not happy disappointed"),
+    ("tuyệt vời", "wonderful amazing great"),
+    ("rất dễ uống", "very easy to swallow"),
+    ("rất dễ dùng", "very easy to use"),
+    ("dễ uống", "easy to swallow"),
+    ("dễ sử dụng", "easy to use"),
+    ("dễ dùng", "easy to use"),
+    ("khó nuốt", "hard to swallow difficult"),
+    ("hơi khó nuốt", "hard to swallow"),
+    ("khó uống", "hard to take difficult"),
+    ("khó dùng", "hard to use difficult"),
+    ("thuốc giảm đau", "pain medication"),
+    ("giảm đau nhanh", "fast pain relief worked"),
+    ("giảm đau tốt", "good pain relief worked"),
+    ("giảm đau", "pain relief"),
+    ("giảm triệu chứng", "symptom relief improved"),
+    ("cải thiện rõ rệt", "improved greatly effective"),
+    ("cải thiện", "improved better"),
+    ("khỏi hẳn", "cleared cured great"),
+    ("đỡ nhiều", "much better relief"),
+    ("đỡ hẳn", "much better relief"),
+    ("rất khuyên dùng", "highly recommend great"),
+    ("khuyên dùng", "recommend"),
+    ("đáng dùng", "recommend good"),
+    ("ngừng dùng", "stopped"),
+    ("ngưng dùng", "stopped"),
+    ("bỏ thuốc", "stopped"),
+    ("phải dừng", "had to stop stopped"),
+    ("buồn nôn", "nausea"),
+    ("nôn mửa", "vomiting"),
+    ("chóng mặt", "dizziness dizzy"),
+    ("hoa mắt", "dizzy"),
+    ("đau đầu dữ dội", "severe headache terrible"),
+    ("đau đầu", "headache"),
+    ("đau bụng", "stomach pain"),
+    ("đau dạ dày", "stomach pain"),
+    ("tăng cân", "weight gain"),
+    ("mất ngủ", "insomnia"),
+    ("buồn ngủ", "drowsy fatigue"),
+    ("mệt mỏi", "fatigue tired"),
+    ("phát ban", "rash"),
+    ("nổi mẩn", "rash"),
+    ("dị ứng", "allergic rash"),
+    ("tiêu chảy", "diarrhea"),
+    ("táo bón", "constipation"),
+    ("lo âu", "anxiety"),
+    ("lo lắng", "anxiety"),
+    ("trầm cảm", "depression"),
+    ("căng thẳng", "stress"),
+    ("đau nhức", "pain"),
+    ("đau", "pain"),
+    ("nặng", "severe"),
+    ("dữ dội", "severe terrible"),
+    ("kinh khủng", "horrible terrible"),
+    ("khủng khiếp", "horrible awful"),
+    ("tồi tệ", "terrible awful"),
+    ("quá tệ", "terrible worst"),
+    ("rất tệ", "very bad terrible"),
+    ("tệ", "bad poor"),
+    ("tệ hơn", "worse"),
+    ("hại", "harmful bad"),
+    ("thất vọng", "disappointed"),
+    ("bình thường", "fine okay"),
+    ("tạm ổn", "fine okay"),
+    ("ổn", "fine good"),
+    ("tốt", "good"),
+    ("hiệu quả", "effective worked"),
+    ("hài lòng", "happy satisfied"),
+    ("thoải mái", "comfortable"),
+    ("nhanh chóng", "fast"),
+    ("nhanh", "fast"),
+    ("chậm", "slow"),
+    ("giúp ích", "helpful helped"),
+    ("giúp", "helped"),
+    ("không bao giờ", "never"),
+    ("chẳng", "not"),
+    ("chưa", "not"),
+    ("không", "not"),
+    ("nhưng", "but"),
+    ("tuy nhiên", "however"),
+    ("và", "and"),
+    ("thuốc", "medication pill"),
+    ("viên thuốc", "pill tablet"),
+    ("viên", "pill"),
+    ("liều", "dose"),
+    ("uống", "take"),
+    ("bệnh nhân", "patient"),
+]
+VI_TO_EN_PHRASES.sort(key=lambda x: len(x[0]), reverse=True)
+
+VI_POS_PHRASES = [
+    "hiệu quả rất tốt", "rất hiệu quả", "hiệu quả tốt", "hiệu quả cao", "hiệu quả",
+    "giảm đau nhanh", "giảm đau tốt", "giảm đau", "giảm triệu chứng", "cải thiện rõ rệt",
+    "cải thiện", "khỏi hẳn", "đỡ nhiều", "đỡ hẳn", "rất tốt", "tốt", "tuyệt vời",
+    "rất hài lòng", "hài lòng", "rất dễ uống", "dễ uống", "rất dễ dùng", "dễ sử dụng",
+    "dễ dùng", "rất khuyên dùng", "khuyên dùng", "thoải mái", "giúp ích", "ổn",
+]
+VI_NEG_PHRASES = [
+    "tác dụng phụ nghiêm trọng", "tác dụng phụ nặng", "tác dụng phụ", "đau đầu dữ dội",
+    "đau đầu", "buồn nôn", "nôn mửa", "chóng mặt", "hoa mắt", "đau bụng", "đau dạ dày",
+    "tăng cân", "mất ngủ", "buồn ngủ", "mệt mỏi", "phát ban", "nổi mẩn", "dị ứng",
+    "tiêu chảy", "táo bón", "lo âu", "trầm cảm", "khó nuốt", "khó uống", "khó dùng",
+    "kinh khủng", "khủng khiếp", "tồi tệ", "quá tệ", "rất tệ", "tệ hơn", "tệ",
+    "thất vọng", "ngừng dùng", "ngưng dùng", "bỏ thuốc", "đau nhức", "đau", "nặng", "dữ dội",
+]
+VI_NEGATION_PHRASES = [
+    "không có", "không bị", "không gây", "không còn", "không bao giờ",
+    "không", "chưa", "chẳng", "hết",
+]
+VI_ASP_PHRASES = {
+    "Side Effects": ["tác dụng phụ", "buồn nôn", "chóng mặt", "đau đầu", "phát ban", "tăng cân", "mất ngủ", "mệt mỏi", "đau bụng", "nôn mửa"],
+    "Effectiveness": ["hiệu quả", "giảm đau", "triệu chứng", "cải thiện", "khỏi hẳn", "đỡ nhiều", "tác dụng"],
+    "Ease of Use": ["dễ uống", "dễ dùng", "dễ sử dụng", "khó nuốt", "khó uống", "khó dùng", "viên thuốc", "viên", "liều"],
+}
+
+
+def is_vietnamese_text(text: str) -> bool:
+    return bool(VI_DIACRITIC_RE.search(str(text)))
+
+
+def translate_vi_to_clinical_en(text: str) -> str:
+    low = str(text).lower()
+    out = low
+    for vi_p, en_p in VI_TO_EN_PHRASES:
+        pattern = r"(?<!\w)" + re.escape(vi_p) + r"(?!\w)"
+        out = re.sub(pattern, f" {en_p} ", out)
+    # Giữ lại các từ tiếng Anh chuẩn và dấu câu cơ bản để mô hình WebMD xử lý mượt
+    out = re.sub(r"\s+", " ", out).strip()
+    return out
+
+
+def highlight_vietnamese_html(text: str, aspect_key: str) -> str:
+    asp_list = VI_ASP_PHRASES.get(aspect_key, [])
+    all_terms = []
+    for p in VI_NEGATION_PHRASES:
+        all_terms.append((p, "negation"))
+    for p in VI_POS_PHRASES:
+        all_terms.append((p, "pos"))
+    for p in VI_NEG_PHRASES:
+        all_terms.append((p, "neg"))
+    for p in asp_list:
+        all_terms.append((p, "asp"))
+    # Sắp xếp cụm dài trước để không cắt nhầm từ ghép
+    seen = {}
+    for term, kind in sorted(all_terms, key=lambda x: len(x[0]), reverse=True):
+        if term not in seen:
+            seen[term] = kind
+    if not seen:
+        return html.escape(text)
+    pattern = re.compile(
+        r"(?i)(?<!\w)(" + "|".join(re.escape(k) for k in seen.keys()) + r")(?!\w)"
+    )
+
+    def repl(m):
+        raw = m.group(0)
+        low = raw.lower()
+        safe = html.escape(raw)
+        kind = seen.get(low, "")
+        classes = []
+        if kind == "pos":
+            classes.append("tok-pos")
+        elif kind == "neg":
+            classes.append("tok-neg")
+        elif kind == "negation":
+            classes.append("tok-negation")
+        if low in asp_list:
+            classes.append("tok-asp")
+        if classes:
+            return f"<span class='{' '.join(classes)}'>{safe}</span>"
+        return safe
+
+    return pattern.sub(repl, text)
+
+
 PRESETS = {
+    "Ví dụ Việt 1 — Trong báo cáo ('rất hiệu quả, không gây buồn nôn')":
+        "Thuốc giảm đau rất hiệu quả và không gây buồn nôn, nhưng viên hơi khó nuốt.",
+    "Ví dụ Việt 2 — Tác dụng phụ nặng ('chóng mặt, đau đầu dữ dội')":
+        "Uống thuốc này bị buồn nôn, chóng mặt và đau đầu dữ dội, không có tác dụng nên tôi phải ngừng dùng!",
     "Ví dụ 1 — Có từ phủ định ('no nausea or headache')": (
         "This painkiller is very effective and caused no nausea or headache, "
         "though the pill is slightly hard to swallow."
@@ -1269,7 +1483,7 @@ with tab1:
     st.markdown(
         """
         <div class="flow-strip">
-            <div class="flow-step"><span class="flow-num">1</span><span><b>Nhập phản hồi thuốc</b> (tiếng Anh chuẩn WebMD)</span></div>
+            <div class="flow-step"><span class="flow-num">1</span><span><b>Nhập phản hồi thuốc</b> (Tiếng Việt hoặc Tiếng Anh)</span></div>
             <span class="flow-arrow">&rarr;</span>
             <div class="flow-step"><span class="flow-num">2</span><span><b>Giai đoạn 1</b> dự đoán nhãn cảm xúc sơ bộ (ỹ)</span></div>
             <span class="flow-arrow">&rarr;</span>
@@ -1314,10 +1528,10 @@ with tab1:
             )
 
         user_text = st.text_area(
-            "Ô nhập nội dung phản hồi của bệnh nhân (gõ hoặc dán trực tiếp tiếng Anh vào đây):",
+            "Ô nhập nội dung phản hồi của bệnh nhân (hỗ trợ cả Tiếng Việt lẫn Tiếng Anh):",
             key="demo_text",
             height=115,
-            placeholder="Gõ trực tiếp đánh giá thuốc bằng tiếng Anh vào đây (ví dụ: Works great for my pain with no nausea or dizziness)...",
+            placeholder="Gõ trực tiếp đánh giá thuốc bằng Tiếng Việt hoặc Tiếng Anh (ví dụ: Thuốc giảm đau rất hiệu quả, không gây buồn nôn)...",
         )
 
         b_left, b_right = st.columns([1.4, 3.0])
@@ -1332,10 +1546,13 @@ with tab1:
             )
 
     if not user_text.strip():
-        st.info("Ô phản hồi đang trống — hãy gõ một câu đánh giá thuốc bằng tiếng Anh vào ô bên trên rồi bấm **Phân tích & Giải thích kết quả** (hoặc bấm **Lấy 1 mẫu thật WebMD**).")
+        st.info("Ô phản hồi đang trống — hãy gõ một câu đánh giá thuốc bằng Tiếng Việt hoặc Tiếng Anh vào ô bên trên rồi bấm **Phân tích & Giải thích kết quả** (hoặc bấm **Lấy 1 mẫu thật WebMD**).")
     else:
         if True:
-            auto_v_llm = int(stage1_nlp.predict([user_text])[0])
+            is_vi = is_vietnamese_text(user_text)
+            model_text = translate_vi_to_clinical_en(user_text) if is_vi else user_text
+
+            auto_v_llm = int(stage1_nlp.predict([model_text])[0])
             if stage1_mode == "Tự động (Zero-Leakage NLP)":
                 v_llm_val = auto_v_llm
                 source_short = "Tự động (Zero-Leakage NLP)"
@@ -1349,7 +1566,7 @@ with tab1:
                 v_llm_val = 1
                 source_short = "Giả lập thủ công (+1)"
 
-            X_in = extract_text_features([user_text], aspect_key=aspect_key)
+            X_in = extract_text_features([model_text], aspect_key=aspect_key)
             X_in.insert(0, "v_llm", v_llm_val)
 
             lr_pred = int(ours_lr.predict(X_in)[0])
@@ -1363,19 +1580,35 @@ with tab1:
             cls_idx = int(np.where(clf.classes_ == lr_pred)[0][0])
             shap_contrib = clf.coef_[cls_idx] * (z_in - z_mean)
 
-            # 1. KHUNG TÔ SÁNG TỪ KHÓA SONG NGỮ
-            highlighted_html = highlight_evidence_html(user_text, aspect_key=aspect_key)
-            vn_evidence_html = build_vietnamese_evidence_html(user_text, aspect_key=aspect_key)
-            st.markdown(
-                f"""
-                <div class="evidence-box">
-                    <div class="evidence-title">Bằng chứng từ vựng hệ thống trích xuất từ phản hồi</div>
+            # 1. KHUNG TÔ SÁNG TỪ KHÓA SONG NGỮ (HỖ TRỢ TỰ ĐỘNG CẢ TIẾNG VIỆT & TIẾNG ANH)
+            if is_vi:
+                vi_highlighted = highlight_vietnamese_html(user_text, aspect_key=aspect_key)
+                en_highlighted = highlight_evidence_html(model_text, aspect_key=aspect_key)
+                ev_inner_html = f"""
+                    <div class="evidence-sub-lbl">Câu gốc (Tiếng Việt &mdash; Tự động nhận diện):</div>
+                    <div class="evidence-text">{vi_highlighted}</div>
+                    <div class="evidence-vn-box">
+                        <div class="evidence-sub-lbl" style="color:#0369A1 !important;">Chuẩn hóa sang thuật ngữ lâm sàng tiếng Anh (đưa vào mô hình WebMD):</div>
+                        <div style="font-size:13.6px; color:#0F172A; line-height:1.7;">{en_highlighted}</div>
+                    </div>
+                """
+            else:
+                highlighted_html = highlight_evidence_html(user_text, aspect_key=aspect_key)
+                vn_evidence_html = build_vietnamese_evidence_html(user_text, aspect_key=aspect_key)
+                ev_inner_html = f"""
                     <div class="evidence-sub-lbl">Câu gốc (Tiếng Anh &mdash; WebMD):</div>
                     <div class="evidence-text">{highlighted_html}</div>
                     <div class="evidence-vn-box">
                         <div class="evidence-sub-lbl" style="color:#0369A1 !important;">Diễn giải bằng tiếng Việt:</div>
                         {vn_evidence_html}
                     </div>
+                """
+
+            st.markdown(
+                f"""
+                <div class="evidence-box">
+                    <div class="evidence-title">Bằng chứng từ vựng hệ thống trích xuất từ phản hồi</div>
+                    {ev_inner_html}
                     <div class="legend-row">
                         <span><span class="tok-pos">Từ tích cực</span></span>
                         <span><span class="tok-neg">Từ tiêu cực / triệu chứng</span></span>
