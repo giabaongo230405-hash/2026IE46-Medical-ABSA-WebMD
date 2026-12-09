@@ -1211,12 +1211,15 @@ with st.sidebar:
     )
 
 # Khởi tạo session_state an toàn bằng callback
+CUSTOM_OPT = "(Tự nhập văn bản ở ô bên dưới)"
 if "demo_text" not in st.session_state:
     st.session_state["demo_text"] = PRESETS["Ví dụ 1 — Có từ phủ định ('no nausea or headache')"]
 if "preset_choice" not in st.session_state:
     st.session_state["preset_choice"] = "Ví dụ 1 — Có từ phủ định ('no nausea or headache')"
 if "ground_truth_meta" not in st.session_state:
     st.session_state["ground_truth_meta"] = None
+if "sample_counter" not in st.session_state:
+    st.session_state["sample_counter"] = 0
 
 
 def on_preset_change():
@@ -1224,18 +1227,32 @@ def on_preset_change():
     if choice in PRESETS:
         st.session_state["demo_text"] = PRESETS[choice]
         st.session_state["ground_truth_meta"] = None
+    else:
+        st.session_state["demo_text"] = ""
+        st.session_state["ground_truth_meta"] = None
+
+
+def on_clear_text():
+    st.session_state["demo_text"] = ""
+    st.session_state["preset_choice"] = CUSTOM_OPT
+    st.session_state["ground_truth_meta"] = None
 
 
 def on_pick_random_sample():
-    sample_row = df_test.sample(1).iloc[0]
+    current_txt = str(st.session_state.get("demo_text", "")).strip()
+    candidates = df_test[df_test["Reviews"].astype(str).str.strip() != current_txt]
+    pool = candidates if len(candidates) > 0 else df_test
+    sample_row = pool.sample(1).iloc[0]
     review_txt = str(sample_row["Reviews"])
+    st.session_state["sample_counter"] = st.session_state.get("sample_counter", 0) + 1
     st.session_state["demo_text"] = review_txt
-    st.session_state["preset_choice"] = "(Tự nhập văn bản)"
+    st.session_state["preset_choice"] = CUSTOM_OPT
     st.session_state["ground_truth_meta"] = {
         "drug": str(sample_row.get("Drug", "N/A")),
         "true_label": int(sample_row[col_y]),
         "text": review_txt.strip(),
         "col_y": col_y,
+        "seq": st.session_state["sample_counter"],
     }
 
 
@@ -1273,27 +1290,34 @@ with tab1:
     )
 
     with st.container(border=True):
-        c_sel, c_btn = st.columns([3.3, 1.2])
+        c_sel, c_btn1, c_btn2 = st.columns([2.9, 1.25, 0.95])
         with c_sel:
             st.selectbox(
-                "Chọn nhanh câu mẫu minh họa hoặc tự nhập phản hồi mới:",
-                ["(Tự nhập văn bản)"] + list(PRESETS.keys()),
+                "Chọn nhanh ví dụ có sẵn (hoặc chọn mục đầu để xóa trắng và tự nhập bên dưới):",
+                [CUSTOM_OPT] + list(PRESETS.keys()),
                 key="preset_choice",
                 on_change=on_preset_change,
             )
-        with c_btn:
+        with c_btn1:
             st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
             st.button(
-                "Lấy 1 mẫu thật từ WebMD",
+                "Lấy 1 mẫu thật WebMD",
                 use_container_width=True,
                 on_click=on_pick_random_sample,
             )
+        with c_btn2:
+            st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
+            st.button(
+                "Xóa để tự nhập",
+                use_container_width=True,
+                on_click=on_clear_text,
+            )
 
         user_text = st.text_area(
-            "Nội dung phản hồi của bệnh nhân (tiếng Anh):",
+            "Ô nhập nội dung phản hồi của bệnh nhân (gõ hoặc dán trực tiếp tiếng Anh vào đây):",
             key="demo_text",
-            height=96,
-            placeholder="Nhập đánh giá thuốc bằng tiếng Anh (ví dụ: Works great for my pain with no nausea or dizziness)...",
+            height=115,
+            placeholder="Gõ trực tiếp đánh giá thuốc bằng tiếng Anh vào đây (ví dụ: Works great for my pain with no nausea or dizziness)...",
         )
 
         b_left, b_right = st.columns([1.4, 3.0])
@@ -1302,16 +1326,15 @@ with tab1:
         with b_right:
             st.markdown(
                 "<div style='padding-top:10px; font-size:12.4px; color:#64748B;'>"
-                "Hệ thống tự động trích xuất 9 đặc trưng ngôn ngữ Φ, tính đóng góp SHAP tuyến tính và đường đi luật cây CART."
+                "Hệ thống tự động cập nhật phân tích ngay khi bạn đổi mẫu, lấy mẫu WebMD hoặc bấm nút phân tích."
                 "</div>",
                 unsafe_allow_html=True,
             )
 
-    if run_clicked or "has_run_once" not in st.session_state:
-        st.session_state["has_run_once"] = True
-        if not user_text.strip():
-            st.warning("Vui lòng nhập nội dung phản hồi bệnh nhân.")
-        else:
+    if not user_text.strip():
+        st.info("Ô phản hồi đang trống — hãy gõ một câu đánh giá thuốc bằng tiếng Anh vào ô bên trên rồi bấm **Phân tích & Giải thích kết quả** (hoặc bấm **Lấy 1 mẫu thật WebMD**).")
+    else:
+        if True:
             auto_v_llm = int(stage1_nlp.predict([user_text])[0])
             if stage1_mode == "Tự động (Zero-Leakage NLP)":
                 v_llm_val = auto_v_llm
